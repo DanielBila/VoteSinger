@@ -6,34 +6,41 @@
         {
             SortedDictionary<string,int> votes = new SortedDictionary<string,int>();
             Console.Write("Enter file full path: ");
-            string path = Console.ReadLine();
+            string? path = Console.ReadLine();
             try
             {
+                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+                {
+                    throw new FileNotFoundException("File does not exist", path);
+                }
+
                 using (StreamReader sr = new StreamReader(path))
                 {
-                    if (!File.Exists(path))
-                    {
-                        new IOException("File does not exist");
-                    }
-
                     while (!sr.EndOfStream)
                     {
-                        string lines = sr.ReadLine();
-                        string[] parts = lines.Split(',');
-                        int voteCount = int.Parse(parts[1]);
-                        if (!votes.ContainsKey(parts[0]))
+                        string? line = sr.ReadLine();
+                        if (string.IsNullOrWhiteSpace(line))
                         {
-                            votes.Add(parts[0], voteCount);
+                            continue;
+                        }
+
+                        string[] parts = line.Split(',');
+                        string name = parts[0].Trim();
+                        int voteCount = int.Parse(parts[1].Trim());
+                        if (!votes.ContainsKey(name))
+                        {
+                            votes.Add(name, voteCount);
                         }
                         else
                         {
-                            votes[parts[0]] += voteCount;
+                            votes[name] += voteCount;
                         }
                     }
-                    foreach (var item in votes)
-                    {
-                        Console.WriteLine($"{item.Key}: {votes.Values}");
-                    }
+                }
+
+                foreach (var item in votes)
+                {
+                    Console.WriteLine($"{item.Key}: {item.Value}");
                 }
             }
             catch (IOException m)
